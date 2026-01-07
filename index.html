@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parent Fun Games</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+font-family:Arial,sans-serif;
+background:linear-gradient(135deg,#667eea,#764ba2);
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center
+}
+
+.container{
+background:rgba(255,255,255,.95);
+padding:2rem;
+border-radius:20px;
+max-width:520px;
+width:90%;
+text-align:center;
+box-shadow:0 20px 40px rgba(0,0,0,.2)
+}
+
+h1{margin-bottom:2rem;color:#4a5568}
+
+.game-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:1.5rem
+}
+
+.game-card{
+background:linear-gradient(45deg,#f093fb,#f5576c);
+color:white;
+padding:1.5rem;
+border-radius:15px;
+cursor:pointer;
+font-size:1.1em;
+font-weight:bold;
+transition:.3s
+}
+.game-card:hover{transform:scale(1.05)}
+
+.game-screen{display:none}
+.game-screen.active{display:block}
+
+.back-btn{
+background:#667eea;
+color:white;
+border:none;
+padding:.7rem 1.3rem;
+border-radius:25px;
+cursor:pointer;
+margin-bottom:1rem
+}
+
+.game-area{
+background:#f7fafc;
+padding:1.5rem;
+border-radius:15px;
+min-height:350px
+}
+
+.btn{
+background:#48bb78;
+color:white;
+border:none;
+padding:.6rem 1.2rem;
+border-radius:20px;
+cursor:pointer;
+margin:.4rem
+}
+
+input{
+padding:.6rem;
+width:80px;
+text-align:center;
+border-radius:10px;
+border:2px solid #ccc
+}
+
+/* Tic Tac Toe */
+.board{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+max-width:250px;
+margin:1rem auto
+}
+.cell{
+height:70px;
+border:3px solid #667eea;
+font-size:2em;
+display:flex;
+align-items:center;
+justify-content:center;
+cursor:pointer;
+background:white;
+border-radius:10px
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- MAIN MENU -->
+<div id="menu">
+<h1>🎉 Parent Fun Games</h1>
+<div class="game-grid">
+<div class="game-card" onclick="openGame('tic')">Tic Tac Toe</div>
+<div class="game-card" onclick="openGame('guess')">Number Guessing</div>
+<div class="game-card" onclick="openGame('rps')">Rock Paper Scissors</div>
+</div>
+</div>
+
+<!-- TIC TAC TOE -->
+<div id="tic" class="game-screen">
+<button class="back-btn" onclick="goBack()">⬅ Back</button>
+<div class="game-area">
+<h2>Tic Tac Toe</h2>
+<p id="ticStatus">Player X Turn</p>
+<div class="board" id="board"></div>
+<button class="btn" onclick="resetTic()">Reset</button>
+</div>
+</div>
+
+<!-- NUMBER GUESS -->
+<div id="guess" class="game-screen">
+<button class="back-btn" onclick="goBack()">⬅ Back</button>
+<div class="game-area">
+<h2>Number Guessing</h2>
+<p>Guess a number between 1 and 100</p>
+<input type="number" id="guessInput">
+<button class="btn" onclick="checkGuess()">Guess</button>
+<p id="guessMsg"></p>
+</div>
+</div>
+
+<!-- RPS -->
+<div id="rps" class="game-screen">
+<button class="back-btn" onclick="goBack()">⬅ Back</button>
+<div class="game-area">
+<h2>Rock Paper Scissors</h2>
+<button class="btn" onclick="playRPS('Rock')">Rock</button>
+<button class="btn" onclick="playRPS('Paper')">Paper</button>
+<button class="btn" onclick="playRPS('Scissors')">Scissors</button>
+<p id="rpsResult"></p>
+</div>
+</div>
+
+</div>
+
+<script>
+// NAVIGATION
+function openGame(id){
+document.getElementById("menu").style.display="none";
+document.querySelectorAll(".game-screen").forEach(g=>g.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+function goBack(){
+document.getElementById("menu").style.display="block";
+document.querySelectorAll(".game-screen").forEach(g=>g.classList.remove("active"));
+}
+
+// TIC TAC TOE
+let board=[],player="X",active=true;
+const boardDiv=document.getElementById("board");
+const statusText=document.getElementById("ticStatus");
+
+function initTic(){
+board=["","","","","","","","",""];
+boardDiv.innerHTML="";
+active=true;
+player="X";
+statusText.textContent="Player X Turn";
+board.forEach((_,i)=>{
+let cell=document.createElement("div");
+cell.className="cell";
+cell.onclick=()=>move(i);
+boardDiv.appendChild(cell);
+});
+}
+function move(i){
+if(board[i]||!active)return;
+board[i]=player;
+boardDiv.children[i].textContent=player;
+if(checkWin()){
+statusText.textContent=`Player ${player} Wins!`;
+active=false;
+}else if(board.every(c=>c)){
+statusText.textContent="Draw!";
+}else{
+player=player==="X"?"O":"X";
+statusText.textContent=`Player ${player} Turn`;
+}
+}
+function checkWin(){
+const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+return wins.some(w=>w.every(i=>board[i]===player));
+}
+function resetTic(){initTic();}
+initTic();
+
+// NUMBER GUESS
+let secret=Math.floor(Math.random()*100)+1;
+function checkGuess(){
+let g=Number(document.getElementById("guessInput").value);
+let msg=document.getElementById("guessMsg");
+if(g===secret){msg.textContent="🎉 Correct! New number generated.";secret=Math.floor(Math.random()*100)+1;}
+else if(g>secret)msg.textContent="Too high!";
+else msg.textContent="Too low!";
+}
+
+// RPS
+function playRPS(user){
+let choices=["Rock","Paper","Scissors"];
+let comp=choices[Math.floor(Math.random()*3)];
+let res="";
+if(user===comp)res="Draw!";
+else if(
+(user==="Rock"&&comp==="Scissors")||
+(user==="Paper"&&comp==="Rock")||
+(user==="Scissors"&&comp==="Paper")
+)res="You Win!";
+else res="Computer Wins!";
+document.getElementById("rpsResult").textContent=`You: ${user} | Computer: ${comp} → ${res}`;
+}
+</script>
+
+</body>
+</html>
